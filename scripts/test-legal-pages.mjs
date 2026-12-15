@@ -116,7 +116,7 @@ for (const { path } of pageContracts) {
 }
 assert.ok(documentationTab.groups.some(group => group.pages.includes("resources/mer")));
 const mer = await readProjectFile("resources/mer.mdx");
-assert.match(mer, /No MER program is open/);
+assert.ok(mer.includes("No $MER program is open"));
 assert.ok(mer.includes("https://raw.githubusercontent.com/Nudgen-Marketing/mermail-docs/main/mer/MER-whitepaper.pdf"));
 assert.ok((await readProjectFile("mer/MER-whitepaper.pdf")).startsWith("%PDF-"));
 
