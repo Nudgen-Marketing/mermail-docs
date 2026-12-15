@@ -122,10 +122,16 @@ assert.ok((await readProjectFile("mer/MER-whitepaper.pdf")).startsWith("%PDF-"))
 
 for (const page of [mer, (await readProjectFile("legal/terms-of-service.mdx")).replaceAll("&#36;", "$")]) {
   assert.ok(page.includes("Holding $MER alone does not qualify you"));
-  assert.ok(page.includes("$MER payments, holder-only features, airdrops, cashback and grants"));
-  assert.ok(page.includes("excluded worldwide"));
-  assert.ok(page.includes("In Canada, $MER airdrops, cashback and grants are unavailable."));
-  assert.ok(page.includes("$MER checkout and holder-only features each require separate approval before launch in Canada."));
+  for (const rule of [
+    "In Canada, the United States and its territories, $MER airdrops, cashback and grants are unavailable.",
+    "$MER checkout and holder-only features remain closed. Each feature requires separate approval in each market before launch.",
+    "In Vietnam, mainland China, the United Kingdom and the European Economic Area, all five programs are unavailable.",
+    "The exclusion from airdrops, cashback and grants applies worldwide",
+    "tax and permanent residents",
+    "entities formed or based there",
+  ]) {
+    assert.ok(page.includes(rule), rule);
+  }
 }
 
 console.log("Legal pages contract passed.");
