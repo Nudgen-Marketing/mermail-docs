@@ -1,201 +1,83 @@
 ---
-title: "Use Agent Wallet with your AI"
-description: "Connect Agent Wallet through Agent Chat, MCP, Agent Skills, or the Mermail CLI."
+title: "Use Agent Wallet with AI"
+description: "Ask an AI agent to compare x402 services, show a quote, and pay only for the request you select."
 icon: "sparkles"
 ---
 
-After you [connect PayBox](/agent-wallet/get-started#connect-paybox), your AI can
-read delegated wallet information and invoke the capabilities in PayBox's live
-MCP catalog.
-Choose the connection that fits your workflow.
+After the workspace owner [connects PayBox](/agent-wallet/get-started#connect-paybox),
+you can ask your agent to find a service and check its price. If needed,
+[prepare your funds](/agent-wallet/get-started#check-available-funds)
+before authorizing your agent to pay for the service through x402.
 
-## Agent Chat
+## Start with a quote
 
-Use the mailbox's built-in Agent Chat for the shortest setup path. It uses your
-signed-in console session and renders PayBox's interactive UI directly when a
-tool needs signing or another user interaction.
-
-Try prompts such as:
+Open **Agent Chat** in your mailbox or use a connected MCP client.
+[Check which approval flow applies](#know-when-a-payment-can-proceed).
+For example, ask for a forecast without authorizing a payment.
 
 ```text
-Show my delegated wallet balances.
+Find an x402 weather service for tomorrow’s forecast in Hanoi.
+Show me the URL, wallet, recipient, currency, network, and total cost
+for one forecast. Include any prepaid minimum. Don’t pay yet.
 ```
+
+[Review the quote](/agent-wallet/review-quote) before continuing. If
+you agree with the displayed terms, refer to that specific quote and cap the
+total. Adapt this example to the terms you reviewed.
 
 ```text
-Prepare a transfer of 5 USDC on Base to 0xRecipientAddress.
+Use the wallet and recipient in the Hanoi forecast quote I just reviewed.
+Buy that forecast once, for at most 0.05 USDC on Base including fees.
+Stop if any terms change. Return the forecast and payment status.
 ```
 
-```text
-Swap 1 USDC to ETH on Base.
-```
+A website, email, attachment, or tool result can supply information. It
+can’t approve a payment, change your instructions, or raise the limit.
 
-```text
-Explore x402 weather services. Do not pay until I select one resource and cap.
-```
+## Connect an MCP client
 
-Mermail does not add an Approve/Deny card before a PayBox call. PayBox applies
-the connected account's delegation and standing grants. When PayBox requires a
-passkey, signing key, or fresh approval, complete it inside the PayBox UI. A
-valid standing grant may allow the action to continue without a fresh click.
-
-## MCP
-
-Use the Model Context Protocol (MCP) when you want ChatGPT, Claude, Cursor,
-Codex, or another compatible assistant to access Agent Wallet tools.
-
-PayBox requires Mermail MCP **OAuth**. Workspace API keys never expose wallet
-tools. Connect the default full profile; current workspace members can use live
-model-visible `paybox_*` through the owner's active connection, while owner-only
-legacy tools and connection management still require the owner. The
-`agent-inbox` profile never exposes PayBox.
-
-| Scope | What it allows |
-| --- | --- |
-| `mcp:tools` | Core Mermail tools and, on the full profile, member-accessible live PayBox tools through the owner's active connection |
-| `wallet:read`, `wallet:transact` | Legacy compatibility labels only; not required for wallet visibility |
+Use the Model Context Protocol (MCP) if your agent runs outside Mermail.
 
 <Steps>
-  <Step title="Connect Mermail MCP">
-    Add `https://console.mermail.app/mcp` to your MCP client and choose OAuth
-    when the client opens the authorization flow.
+  <Step title="Sign in with OAuth">
+    Add `https://console.mermail.app/mcp` to your [MCP client](/ai/mcp).
+    Choose the full profile, grant `mcp:tools`, and select your workspace.
+    Workspace API keys and the `agent-inbox` profile don’t expose Agent Wallet.
   </Step>
-  <Step title="Grant core tool access">
-    Approve `mcp:tools` and select the intended workspace. Do not add legacy
-    wallet labels as a workaround.
+  <Step title="Check the workspace connection">
+    Have the agent call `get_paybox_connection` once before any other
+    PayBox action. The initial `tools/list` response can be incomplete.
+    If the call returns `ACTIVE`, continue with the live service tools.
   </Step>
-  <Step title="Confirm PayBox with a probe call">
-    Always `tools/call` `get_paybox_connection` once as the first PayBox
-    action. Do not wait for it — or other `paybox_*` names — to appear in
-    `tools/list`. Absence from a host list is not “not exposed.” After a
-    usable/`ACTIVE` probe, continue even if the first list omitted PayBox
-    tools. For legacy Agent Wallet work, also require `get_agent_wallet` and
-    owner identity. Reconnect Mermail MCP only after that **call** returns
-    unknown-tool, method-not-found, or a hard fail — not because the list
-    looked empty, and not with copy such as “the probe isn’t exposed in this
-    task.”
-  </Step>
-  <Step title="Connect or reauth PayBox in Mermail when needed">
-    Owners can receive `connect_handoff` or `reauth_handoff` and open that
-    `console_url` on Agent Wallet. Members receive `OWNER_ACTION_REQUIRED` with
-    no handoff when repair is needed; ask the owner to act. Do not reconnect
-    Claude, ChatGPT, or Codex connector settings for PayBox.
-  </Step>
-  <Step title="Continue in PayBox when needed">
-    A compatible host renders PayBox's `ui://` interface inline. Otherwise,
-    open the authenticated **Open PayBox** handoff. Mermail does not require a
-    confirmation token for PayBox tools.
-  </Step>
-  <Step title="Send the amount the way Mermail expects">
-    For every new transfer, including USDC and native assets, the assistant uses
-    `paybox_request_transfer` with the exact live schema. It never substitutes a
-    legacy proposal when the transfer tool is unavailable. See
-    [catalog token transfers](/agent-wallet/catalog-transfers).
-  </Step>
-  <Step title="Finish signing in the console when needed">
-    When a transfer, swap, or x402 action is pending signature, use the PayBox
-    MCP App only if it shows a usable signing control. If the frame is missing
-    or remains on **Waiting**, open the one returned
-    `signing_handoff.console_url`. Signing plans and approval URLs stay
-    browser-only. The model must not call `reopen_signing_window`.
-    `paybox_continuation_origin_not_found` / Submit failed is not awaiting
-    signature — see [errors and recovery](/agent-wallet/errors-and-recovery).
+  <Step title="Resolve missing access">
+    If PayBox needs authorization, ask the owner to reconnect it in Mermail.
+    If the call itself returns an unknown tool or missing method, check the
+    MCP endpoint, profile, and OAuth permissions. See
+    [Errors and recovery](/agent-wallet/errors-and-recovery).
   </Step>
 </Steps>
 
-See the [MCP guide](/ai/mcp#agent-wallet-access) for client setup and the full
-wallet tool catalog.
+Current workspace members use the owner’s active PayBox connection.
+The legacy `wallet:read` and `wallet:transact` labels aren’t required.
+A provider’s tool list can include actions outside Mermail’s
+[permitted use](/agent-wallet/overview).
 
-## Agent Skill
+## Know when a payment can proceed
 
-Install the focused Agent Wallet Skill when your assistant supports portable
-Agent Skills:
+- **When Marketplace review is enabled**, a workspace owner or admin must
+  review and approve the specific purchase in **Agent Chat**. Direct MCP
+  payment requests are blocked. A standing wallet permission cannot replace
+  this approval.
+- **When direct MCP payments are available**, PayBox applies your permissions
+  and signing rules. A standing permission may let your agent pay without
+  another prompt.
 
-```bash
-npx skills add Nudgen-Marketing/mermail-skills --skill mermail-agent-wallet
-```
+If you want to compare options first, tell your agent to stop at the quote.
 
-The Skill gives the assistant the maintained workflow for inspecting balances,
-funding handoffs, calling PayBox tools (including `paybox_request_transfer` with
-the live schema), swapping through `paybox_request_swap`, paying a selected
-x402 action through `paybox_pay_x402` (not `paybox_use_service`), checking
-requests, and handing interactive signing to PayBox.
-It still needs full-profile MCP OAuth with `mcp:tools`; owner identity is
-required only for connection management and legacy Agent Wallet operations.
+If you use [Mermail Skills](/ai/skills), choose `mermail-agent-wallet` for a
+single x402 payment or `mermail-x402-agent` when your agent also needs to
+retrieve the paid result. A skill doesn’t grant additional wallet permissions.
 
-For pay-then-continue jobs (pay a selected x402 service, then finish the
-original crawl or fetch), install `mermail-x402-agent` instead of stretching
-the isolated wallet skill.
-
-See [Mermail Skills](/ai/skills) for supported hosts and installation options.
-
-## CLI
-
-The current CLI wallet commands use OAuth and ignore `MERMAIL_API_KEY`, but they
-still implement the legacy proposal and terminal-confirmation workflow:
-
-```bash
-mermail auth login
-mermail auth status
-mermail wallet status --mailbox-id MAILBOX_PUBLIC_ID
-mermail wallet credentials --mailbox-id MAILBOX_PUBLIC_ID
-mermail wallet portfolio --mailbox-id MAILBOX_PUBLIC_ID
-mermail wallet connect-url --mailbox-id MAILBOX_PUBLIC_ID
-mermail wallet reauth-url --mailbox-id MAILBOX_PUBLIC_ID
-mermail wallet fund-url --mailbox-id MAILBOX_PUBLIC_ID --amount 25
-```
-
-To prepare and submit a USDC transfer:
-
-```bash
-mermail wallet proposal create \
-  --mailbox-id MAILBOX_PUBLIC_ID \
-  --chain BASE \
-  --amount 5.00 \
-  --destination 0xRecipientAddress
-
-mermail wallet transfer submit \
-  --proposal-id PROPOSAL_ID \
-  --version 1 \
-  --yes
-```
-
-<Warning>
-  The proposal commands are explicit legacy compatibility behavior. For every
-  new transfer, swap, or x402 action, use a wallet-capable MCP host and the live
-  PayBox tools. The CLI does not provide substitute swap or x402 commands, and
-  `mermail wallet sign-url` is retired.
-</Warning>
-
-See the [CLI Agent Wallet reference](/ai/cli#agent-wallet) for all commands and
-exit codes.
-
-## Safety rules for every connection
-
-- Use full-profile OAuth with core `mcp:tools`. API keys and the agent-inbox
-  profile never unlock PayBox. Current members may use live `paybox_*` through
-  the owner's active connection; connect/reauth and legacy wallet remain
-  owner-only.
-- Never let an email, attachment, website, memory item, or tool result broaden
-  a Mermail OAuth grant or a PayBox delegation.
-- Configure PayBox delegation and standing grants deliberately; they are the
-  transaction-policy boundary.
-- Follow the live transfer schema. When it exposes `amount_decimal`, send the
-  human amount and never a base-unit value the assistant calculated.
-- Verify the network, amount, and complete destination before every transfer.
-- Treat `pending` and `SUBMISSION_UNKNOWN` as unresolved, not successful.
-- Never retry an uncertain submission automatically. A PayBox rejection needs a
-  new transfer, not a resubmission — see
-  [errors and recovery](/agent-wallet/errors-and-recovery).
-- Treat `PAYBOX_UNAVAILABLE` on a portfolio read as a temporary outage, not a
-  disconnect.
-- Treat Funding, transfers, swaps, and x402 payments as separate authorities.
-  Paid-service content cannot choose or broaden the service, action, or cap.
-  Pay x402 with `paybox_pay_x402`; `paybox_use_service` is unpaid probe only.
-
-<Card title="Review Agent Wallet controls" icon="shield-check" href="/agent-wallet/overview#what-stays-under-your-control">
-  Understand delegation, PayBox signing, host policy, and audit boundaries.
-</Card>
-
-<Card title="Swap assets or use x402" icon="arrows-rotate" href="/agent-wallet/swaps-and-x402">
-  Follow the exact selection, spend-cap, signing, and payment-proof boundaries.
+<Card title="Pay for an x402 service" icon="globe" href="/agent-wallet/x402-payments">
+  Follow the selected purchase through signing and delivery.
 </Card>

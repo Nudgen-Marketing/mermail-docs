@@ -1,0 +1,71 @@
+---
+title: "Pay for a transcript through x402"
+sidebarTitle: "Service payments"
+description: "Ask an AI agent to get a quote, authorize a single x402 payment, and verify delivery."
+icon: "wallet"
+---
+
+Suppose you need a transcript of a public product demo. Your AI agent can use
+[Agent Wallet](/agent-wallet/overview) to pay a transcription service that
+accepts x402, then turn the transcript into a summary. You choose the service
+and set the spending limit.
+
+## Before you begin
+
+- Ask your workspace owner to [connect PayBox](/agent-wallet/get-started).
+- This example uses [direct MCP payments](/ai/mcp#agent-wallet-access)
+  with the full profile and OAuth. If Marketplace review is enabled,
+  use **Agent Chat** instead. A workspace owner or admin must approve
+  the purchase there.
+- Choose a recording you have permission to share. Review the provider's
+  data policy before you send any content.
+
+## Request one transcript
+
+<Steps>
+  <Step title="Check the price without paying">
+    Replace the example URL in both prompts with the service endpoint you
+    trust. Use the actual length of your recording.
+
+    ```text
+    Check the x402 terms at https://transcription.example/transcribe for
+    one 5-minute English transcript. Show me the payee, network, payment
+    asset, quote, minimum charge, and how I'll receive the transcript.
+    Do not upload the recording or pay yet.
+    ```
+
+    If the provider requires a prepaid minimum, compare it with your limit.
+    For example, a 0.40 USDC quote with a 2 USDC minimum exceeds a 1 USDC
+    limit. Stop there unless you approve a higher amount.
+  </Step>
+  <Step title="Authorize one purchase">
+    Check the quote and choose the wallet. If the terms match your request,
+    provide the recording and adapt this example to the terms you reviewed.
+
+    ```text
+    Use the wallet and recipient I just reviewed. Send this recording to
+    https://transcription.example/transcribe for one English transcript.
+    Pay once through x402, up to 1 USDC on Base. Stop if any terms change.
+    Return the transcript and a three-bullet summary. Do not email it.
+    ```
+
+    If PayBox asks you to sign, use its signing prompt or the Mermail link
+    for that request. A standing permission may allow the payment without
+    another prompt.
+  </Step>
+  <Step title="Verify the payment and the result">
+    Check the amount charged and confirm the transcript covers the full
+    recording. A payment proof alone does not confirm a charge or delivery.
+    If the request stalls, ask your agent to check the original request
+    before doing anything else.
+
+    ```text
+    Check the existing payment and transcription job. Report whether the
+    charge is confirmed and whether the transcript is ready. Do not pay again.
+    ```
+  </Step>
+</Steps>
+
+See [x402 payments](/agent-wallet/x402-payments) for payment details and
+[errors and recovery](/agent-wallet/errors-and-recovery) for pending or
+uncertain requests.

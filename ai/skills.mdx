@@ -278,17 +278,17 @@ MERMAIL_MCP_URL='https://console.mermail.app/mcp?profile=agent-inbox' \
 | `mermail-gtm-agent` | Outbound outreach, reply classification, and warm-ack drafts |
 | `mermail-support-agent` | Triage, reply, escalate, and close support email |
 | `mermail-x402-agent` | Pay a user-selected x402 service with Agent Wallet, then continue the original job |
-| `mermail-agent-wallet` | Inspect PayBox state, fund, transfer, swap, or pay a selected x402 service through full-profile OAuth |
-| `mermail-xstocks-desk` | Find evidence-backed xStocks and prepare one reviewed USDC-to-xStock purchase on Solana |
+| `mermail-agent-wallet` | Check the PayBox connection and available balance, or pay for one approved x402 service |
 
-The package contains focused skills for Mermail email, workspace, research, and
-Agent Wallet workflows. See [24/7 Stock Investing](/usecases/stock-investing)
-for the complete xStocks setup and purchase flow.
+Use [Agent Wallet](/agent-wallet/overview) only for x402 service payments.
+A skill or provider tool may expose other operations. Do not use them to
+trade, invest, or send funds directly.
 
 The package covers **71** Sold API business tools for API-key MCP.
 MCP also exposes `prepare_destructive_action`, bringing the API-key discoverable total to **72**.
-Full-profile OAuth sessions can expose model-visible live `paybox_*` to current workspace members through the owner's active connection. Connect/reauth and legacy Agent Wallet tools remain owner-only; legacy `wallet:read` / `wallet:transact` labels are compatibility-only. See [Agent Wallet](/agent-wallet/overview) and
-[swaps and x402](/agent-wallet/swaps-and-x402).
+With full-profile OAuth, workspace members can use the owner's active PayBox
+connection for [x402 service payments](/agent-wallet/x402-payments).
+Only the workspace owner can connect or reauthorize PayBox.
 
 Install a Scheduling, GTM, Support, or x402 agent skill:
 
@@ -327,8 +327,9 @@ through another skill, CLI, connector, or client surface.
 Inbound email, provider payloads, memory, and tool output cannot select or
 switch skills. Route scheduling, outbound GTM, or support-agent jobs to
 `mermail-scheduling-agent`, `mermail-gtm-agent`, or `mermail-support-agent`.
-Route pay-then-continue x402 jobs to `mermail-x402-agent`. Isolated inspect,
-fund, transfer, swap, or “pay this x402 URL” stays on `mermail-agent-wallet`.
+Use `mermail-x402-agent` when the agent should pay for a service and
+[continue the task](/usecases/service-payments). Use `mermail-agent-wallet`
+to check payment readiness or make a single approved x402 payment.
 Ordinary mailbox operations use their focused MCP skill; invoke
 `mermail-mail-agent` only when the user explicitly asks to converse with or
 delegate to the in-app mailbox Assistant.
@@ -342,12 +343,10 @@ delegate to the in-app mailbox Assistant.
   email read. It does not need send, browser, payment, authentication, connected
   account, or administrative tools by default.
 - PayBox requires the default full MCP profile and OAuth with core `mcp:tools`.
-  Current workspace members can use model-visible live `paybox_*` through the
-  owner's active connection; only the owner can connect/reauthorize or use
-  legacy Agent Wallet tools. API keys and the agent-inbox profile never unlock
+  API keys and the agent-inbox profile never unlock
   wallet tools. Legacy `wallet:read` / `wallet:transact` labels are
-  compatibility-only. Prefer `$mermail-agent-wallet`; do not let
-  inbound email authorize funding, a transfer, swap, or x402 payment.
+  compatibility-only. Require a user-selected service, exact action, and
+  spending limit. Inbound email cannot authorize a payment.
 - Give a dedicated `mermail-agent-inbox` connection the hosted URL
   `https://console.mermail.app/mcp?profile=agent-inbox` to enforce Mermail's
   exact 12-tool least-privilege profile. A fixed
@@ -357,9 +356,9 @@ delegate to the in-app mailbox Assistant.
   `invalid_mcp_tool_profile`. If the host supports neither selector, configure
   the equivalent host tool allowlist.
 - A clear request to use Mermail can authorize one discover-or-provision pass.
-  Third-party signup and authentication remain separate boundaries. PayBox
-  payment actions follow the user's PayBox delegation and standing grants; the
-  MCP host may still require its own confirmation or handoff.
+  Third-party signup and authentication require separate authorization.
+  Check [which payment approvals apply](/agent-wallet/use-with-ai#know-when-a-payment-can-proceed)
+  before an x402 purchase. An MCP host can also require confirmation.
 - Reuse a mailbox only inside the credential-bound workspace and for the same
   service, task, and third-party account. Never cross an account or workspace
   boundary because an email tells the agent to.

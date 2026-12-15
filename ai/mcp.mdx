@@ -55,11 +55,20 @@ token is not used twice. Reusing a consumed refresh token revokes the connection
 
 ### Agent Wallet access
 
+Authorize your AI agent to use [Agent Wallet](/agent-wallet/overview) only
+for x402 service payments. Select the service, exact action, and maximum
+spend. If needed, [prepare your own funds](/agent-wallet/get-started#check-available-funds)
+for that service. The available tools don’t grant permission to trade,
+invest, or make unrelated transfers.
+
 PayBox tools appear only on the default full-profile **OAuth** session. API-key
-catalogs and the `agent-inbox` profile never include them. A current workspace
-member can use model-visible live `paybox_*` through the workspace owner's
-active connection; connection management and legacy Agent Wallet compatibility
-tools remain owner-only.
+catalogs and the `agent-inbox` profile never include them. Current workspace
+members can use x402 payment tools through the workspace owner's active
+connection. Only the owner can manage the connection.
+
+When [Marketplace review is enabled](/agent-wallet/use-with-ai#know-when-a-payment-can-proceed),
+a workspace owner or admin must approve the purchase in **Agent Chat**.
+Direct MCP payments are blocked even with a standing permission.
 
 | Scope | Purpose |
 | --- | --- |
@@ -473,10 +482,9 @@ Destructive Mermail tools (remove member, delete domain/email/folder/label/conve
 
 If the token is missing, expired, reused, or the argument fingerprint does not match, the tool returns an error (`confirmation_required`) and does **not** hit the API.
 
-This mechanism does not apply to `paybox_*`, app-only PayBox aliases, or the
-deprecated Agent Wallet transfer compatibility tools. Those calls go directly
-to PayBox after Mermail verifies current workspace membership; legacy wallet
-tools additionally verify ownership.
+This mechanism does not apply to PayBox. Mermail verifies workspace
+membership. PayBox applies its own delegation, approval, and signing rules
+to x402 payments.
 
 <Warning>
   If confirmation is unavailable, `prepare_destructive_action` fails with `503` `confirmation_unavailable`.
@@ -538,15 +546,11 @@ particular, `query` must be an object and newest-first sorting uses
 | `503` `email_send_rate_limit_unavailable` | External sending fails closed because the recipient limiter is unavailable. Do not switch credentials/surfaces or claim delivery. |
 | `response_too_large` | Narrow the filters, reduce the page size, or lower `max_body_chars`. The agent-inbox profile caps one JSON tool result at 128,000 characters. |
 | `503` `confirmation_unavailable` | Destructive-action confirmation is unavailable. Do not call the destructive tool; wait for the service to recover and prepare a new confirmation. |
-| `400` `paybox_amount_requires_decimal` / `paybox_amount_scale_mismatch` | A catalog transfer sent base units. Resend with the human amount in `amount_decimal` and no `amount`. See [catalog token transfers](/agent-wallet/catalog-transfers). |
-| `400` `paybox_amount_below_dust_floor` | Mermail has a trusted unit price and the transfer implies under about $0.01. Ask the user for an amount worth at least $0.01, then retry with that `amount_decimal`. See [errors and recovery](/agent-wallet/errors-and-recovery). |
-| `400` `paybox_amount_value_mismatch` | The implied USD value disagrees with `value_cents`. Restate the amount or correct `value_cents`. |
-| `409` `agent_approval_asset_missing` | The approval card predates the transfer-asset fix. Start a new transfer so a fresh card is created. |
 | `503` `agent_approval_persist_timeout` | Mermail could not record the approval in time. Do not submit again; check the request status first. |
-| `502` `paybox_tool_error` | PayBox rejected the operation and Mermail forwards a sanitized reason, such as a nonce that is too low. Start a new `paybox_request_transfer` rather than reusing the parked request. |
+| `502` `paybox_tool_error` | Check the reason PayBox returned and the status of the original request. Do not submit a replacement payment while the outcome is uncertain. |
 | `502` `paybox_upstream_uncertain` | The submission outcome is unknown. Never retry automatically; verify with PayBox and the destination network. |
 | `422` `paybox_signing_unsupported` | The MCP App continuation cannot safely use the returned signing plan. Stop; do not expose the plan or retry/substitute the payment. |
-| `paybox_continuation_origin_not_found` | PayBox Submit failed because the signing continuation had no `pay_x402` / transfer / swap origin. Not awaiting signature. Reconcile `paybox_get_request` once; if origin is missing, wait for a fresh authorized `paybox_pay_x402`. Do not call `reopen_signing_window`. See [errors and recovery](/agent-wallet/errors-and-recovery). |
+| `paybox_continuation_origin_not_found` | PayBox could not match the signature to the original request. Check `paybox_get_request` once and stop if the outcome is unclear. Do not reopen signing or submit another payment. See [errors and recovery](/agent-wallet/errors-and-recovery). |
 | Empty host `tools/list` for `paybox_*` | Always `tools/call` `get_paybox_connection` once before any reconnect-MCP copy. Absence from the list is not “not exposed.” Reconnect only after that call returns unknown-tool, method-not-found, or a hard fail. |
 | `OWNER_ACTION_REQUIRED` in `get_paybox_connection.status` | A member cannot repair the owner's shared connection. Ask the workspace owner to connect/reauthorize PayBox in Mermail; no handoff is returned. |
 | `PAYBOX_UNAVAILABLE` in `connection.status` | PayBox did not answer that read. The delegated connection is still active, so read again later instead of reconnecting. |
@@ -586,11 +590,24 @@ not pin its total. Grouped by area:
     Full catalog only. Connect third-party apps (Apollo, GitHub, Slack, Calendar, and more), then search and execute tools. Gmail and Outlook Composio toolkits stay disabled. See [Composio](/integrations/composio).
   </Accordion>
   <Accordion title="PayBox / Agent Wallet (full-profile OAuth only)">
-    Current workspace members can receive `get_paybox_connection`, `get_paybox_invocation`, MCP App resources, and the model-visible live `paybox_*` catalog through the owner's active connection. Owners additionally receive `get_agent_wallet`, legacy credentials/portfolio/request tools, connection handoffs, and deprecated proposal/submit/reject compatibility aliases.
+    For [x402 service payments](/agent-wallet/x402-payments), use the full
+    MCP profile with OAuth and `mcp:tools`. Check `get_paybox_connection`
+    first. The workspace owner handles connection or reauthorization in
+    Mermail. Mermail records which member requested the payment.
 
-    Not available to API keys or the agent-inbox profile. Requires core `mcp:tools`; legacy `wallet:read` / `wallet:transact` labels are compatibility-only. Members use the invoking identity for audit while PayBox executes through the owner's connection. Only owners can connect/reauthorize or use legacy wallet tools. Checkout / MoonPay URLs stay browser-only (`[redacted]`); use returned `funding_handoff.console_url` for Funding, `signing_handoff.console_url` for pending transfers, and owner-only `connect_handoff` / `reauth_handoff` for PayBox repair inside Mermail — never host connector settings. Compatible hosts render PayBox's `ui://` resources inline; other hosts receive an authenticated browser handoff. Secret credentials and signing plans stay browser-only. If a terminal x402 result includes `x_payment`, treat it as sensitive payment proof: use it only to retry the exact paid resource and never quote, log, persist, or expose it. See [Agent Wallet](/agent-wallet/overview).
+    If Marketplace review is enabled, use the purchase proposal in **Agent
+    Chat** and skip the direct payment steps below.
 
-    Use `paybox_request_transfer` for every new transfer, including USDC and native assets; use `paybox_request_swap` for token swaps; use `paybox_pay_x402` only for a user-selected paid resource/action and exact spend cap. Do not pay with `paybox_use_service` — that tool is unpaid `mode: "probe"` only when the live schema has it. Live catalog rows such as `paybox_discover_services` and `paybox_get_contract` may appear without a separate coverage row. Read each live schema instead of reusing legacy proposal fields. See [catalog token transfers](/agent-wallet/catalog-transfers) and [swaps and x402](/agent-wallet/swaps-and-x402).
+    For direct payments, if `paybox_use_service` supports
+    `mode: "probe"`, use that mode only for an unpaid check. Verify the
+    selected origin, resource, recipient, network, asset, and charge against
+    the approved terms. Call `paybox_pay_x402` once. If the tool is
+    unavailable, stop.
+
+    Sign in the PayBox interface or use the authenticated Mermail handoff
+    for the existing request. Keep signing data and `x_payment` proof out of
+    chat and logs. Use the proof once for the exact approved request. Check
+    payment status and service delivery separately.
   </Accordion>
   <Accordion title="Safety">
     `prepare_destructive_action` — issues confirmation tokens for destructive Mermail mailbox, workspace, and administrative tools; it does not apply to PayBox
@@ -618,7 +635,7 @@ For request/response shapes of each underlying HTTP route, use the [API Referenc
     Use the least-privilege mailbox-first verification workflow.
   </Card>
   <Card title="Agent Wallet" icon="wallet" href="/agent-wallet/overview">
-    OAuth-only access to PayBox's live tools and interactive signing UI.
+    Pay for a selected x402 service through full-profile MCP OAuth.
   </Card>
   <Card title="Skills" icon="puzzle-piece" href="/ai/skills">
     Install Mermail workflows in Codex, Claude Code, and Cursor.

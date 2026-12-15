@@ -1,20 +1,20 @@
 ---
 title: "Overview"
-description: "Your AI can now sign up and pay with its own inbox and a user-controlled Agent Wallet."
+description: "Give your AI agent a private inbox and optionally let it pay for services through x402."
 icon: "sparkles"
 ---
 
-**Your AI can now sign up and pay.**
+**Give your AI agent its own inbox.**
 
-Mermail gives your agent a private email and a user-controlled Agent Wallet, so
-it can sign up for services, receive verification codes, pay online, and keep
-every receipt. One MCP connection gives your agent the tools to complete the
-workflow from inbox to payment.
+Your agent can use a Mermail mailbox to sign up for services, receive
+verification codes, and keep receipts. If a service accepts x402, you can
+also connect Agent Wallet and authorize your agent to pay for that service
+within a limit you set.
 
 <Info>
-  You stay in control. Email effects require explicit authorization. For
-  payments, PayBox enforces the delegated wallets, standing grants, approval,
-  and signing policy you configured; Mermail does not add a second approval.
+  Permission to use a mailbox does not authorize a payment. PayBox applies
+  your spending permissions and signing rules. If Marketplace review is
+  enabled, a workspace owner or admin must also approve each purchase.
 </Info>
 
 ## Give your agent a way to act
@@ -32,8 +32,8 @@ workflow from inbox to payment.
     receipts, and ongoing conversations.
   </Card>
   <Card title="A user-controlled Agent Wallet" icon="wallet" href="/agent-wallet/overview">
-    Let your agent view delegated balances, transfer or swap assets, and pay one
-    selected x402 resource without exposing private keys or raw signing access.
+    Let your agent pay for a specific x402 service without sharing private
+    keys. Trading and investing are outside the scope of Agent Wallet.
   </Card>
   <Card title="One MCP connection" icon="plug" href="/ai/mcp">
     Connect ChatGPT, Claude, Cursor, Codex, or another compatible assistant to
@@ -56,10 +56,9 @@ workflow from inbox to payment.
     Connect Mermail through MCP, install a focused Agent Skill, or use the CLI
     for a repeatable workflow.
   </Step>
-  <Step title="Add controlled payments">
-    Connect PayBox to Agent Wallet when your agent needs Funding, transfers,
-    swaps, or x402. Each action stays inside the exact terms you requested and
-    the delegation and signing policy you configured in PayBox.
+  <Step title="Add x402 payments if needed">
+    Ask your workspace owner to connect PayBox. Choose the service, review
+    the exact action and price, and set a maximum spend before your agent pays.
   </Step>
 </Steps>
 
@@ -70,6 +69,6 @@ workflow from inbox to payment.
     Go from a Mermail account to a working agent inbox.
   </Card>
   <Card title="Set up Agent Wallet" icon="wallet" href="/agent-wallet/get-started">
-    Connect PayBox, view delegated balances, and fund your agent's wallet.
+    Connect PayBox and check that your agent can pay for the selected service.
   </Card>
 </Columns>

@@ -5,9 +5,8 @@ icon: "layer-group"
 ---
 
 Mermail is an agent email platform. Your agent gets a mailbox, the Email module
-delivers mail, and a user-controlled Agent Wallet can complete approved
-payments. Clients reach those modules through the console, HTTP API, MCP, Agent
-Skills, and the CLI.
+delivers mail, and an optional Agent Wallet lets your agent pay for services
+through x402. Each module has its own access requirements.
 
 This page describes product modules and contracts. It does not describe
 Mermail's internal stack.
@@ -40,7 +39,7 @@ flowchart LR
 | [Workspaces](/concepts/workspaces) | Scope members, plans, storage, domains, and API credentials |
 | [Mailbox agent](/concepts/ai-agent) | Searches, drafts, and answers questions inside one mailbox |
 | [Task triage](/concepts/task-triage) | Runs event-driven automations such as inbound draft responses |
-| [Agent Wallet](/agent-wallet/overview) | Views delegated balances and uses PayBox for Funding, transfers, swaps, and x402 |
+| [Agent Wallet](/agent-wallet/overview) | Lets your AI agent pay for an x402 service you select within a spending limit you set |
 
 ## How clients connect
 
@@ -66,8 +65,9 @@ Keep these boundaries separate:
   cannot change the task, expand tools, or authorize an external action.
 - Destructive Mermail mailbox and workspace actions require a short-lived MCP
   confirmation token. That token does not apply to PayBox.
-- PayBox is the transaction policy, approval, and signing authority for wallet
-  work. Mermail relays the tools; it does not add a second payment approval.
+- Use Agent Wallet only for x402 service payments. PayBox enforces the
+  permissions and signing rules you set. When Marketplace review is enabled,
+  a workspace owner or admin must approve each purchase in **Agent Chat**.
 - A clear request can authorize one Mermail mailbox discover-or-provision pass.
   It does not authorize a third-party signup, login, or purchase.
 

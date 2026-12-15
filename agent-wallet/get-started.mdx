@@ -1,248 +1,93 @@
 ---
-title: "Set up and use Agent Wallet"
-description: "Connect PayBox, view delegated balances, fund a wallet, and use PayBox tools."
+title: "Set up Agent Wallet"
+description: "Connect PayBox to your workspace and configure signing for your AI agent’s x402 service payments."
 icon: "rocket"
 ---
 
-This guide takes you from an empty Agent Wallet page to a connected wallet you
-can view, fund, and use with your AI agent.
+Use Agent Wallet to prepare funds for x402 services and authorize your
+AI agent to pay for them. The [same rules](/agent-wallet/overview) apply
+to every workspace member.
 
-## Before you begin
-
-You need:
-
-- A Mermail workspace and mailbox.
-- The **workspace owner** role to connect/reauthorize PayBox or use legacy
-  Agent Wallet and CLI wallet commands. Current workspace members can use live
-  model-visible `paybox_*` through the owner's active connection in a
-  full-profile MCP host.
-- A PayBox account with a wallet you can delegate.
+The workspace owner connects PayBox once for the workspace. If the
+connection is already active, go to
+[Use Agent Wallet with AI](/agent-wallet/use-with-ai).
 
 ## Connect PayBox
 
 <Steps>
-  <Step title="Open your mailbox">
-    Sign in at [console.mermail.app](https://console.mermail.app), then select
-    the mailbox that should use the wallet.
+  <Step title="Select your workspace">
+    Sign in to the [Mermail console](https://console.mermail.app), select
+    the workspace your agent uses, and open **Agent Wallet**.
   </Step>
-  <Step title="Open Agent Wallet">
-    Select **Agent Wallet** in the mailbox sidebar.
+  <Step title="Connect your account">
+    Under **PayBox connection**, select **Connect** and sign in to PayBox.
   </Step>
-  <Step title="Start the connection">
-    In **PayBox connection**, select **Connect**. Mermail sends you to PayBox
-    through a secure OAuth flow.
+  <Step title="Review the permissions">
+    Choose the wallet and spending limits your agent needs for x402 service
+    payments. Check which workspace members have access before approving.
   </Step>
-  <Step title="Authorize PayBox">
-    Sign in to PayBox and review the wallets and permissions you want to
-    delegate. Approve the connection to return to Mermail.
-  </Step>
-  <Step title="Confirm the connection">
-    Check that **PayBox connection** shows **ACTIVE**. Your delegated wallets
-    and balances appear under **Portfolio** and sync automatically.
-
-    A brief **PAYBOX_UNAVAILABLE** badge means PayBox did not answer that
-    refresh. The connection is still active and the page keeps the balances it
-    last loaded, so wait for the next refresh instead of reconnecting.
+  <Step title="Check the connection">
+    Return to Mermail. Look for **ACTIVE** under **PayBox connection**.
+    In **Portfolio**, verify the wallet, network, and available balance
+    against the service quote.
   </Step>
 </Steps>
 
-<Info>
-  Mermail stores PayBox OAuth tokens encrypted on the server. It does not expose
-  those tokens, private keys, or wallet secrets to your AI agent.
-</Info>
+Connecting a wallet or adding funds doesn’t authorize a purchase. Your agent
+still needs the specific service, action, and maximum spend.
 
-### Connect or reauth from an AI host or the CLI
+## Decide whether to allow unattended payments
 
-PayBox Connect and reauth always happen **inside Mermail**, not in Claude /
-ChatGPT / Codex connector settings.
+PayBox can ask you to sign in your browser. If you want your agent to
+complete eligible x402 purchases while you’re offline, the workspace owner
+can configure a scoped signing key.
 
-- `get_paybox_connection` and `get_agent_wallet` return `connect_handoff` when
-  PayBox was never connected, and `reauth_handoff` when status is
-  `REAUTH_REQUIRED`. Paste the `console_url` so the user can open Agent Wallet
-  and select **Connect** / reconnect.
-- A non-owner member receives `OWNER_ACTION_REQUIRED` with no handoff when the
-  shared connection needs repair. Ask the workspace owner to complete the
-  first-party Mermail flow; do not construct a URL or reconnect the host MCP
-  connector.
-- From the CLI:
+1. Open **Wallet settings** and review your delegated wallet permissions.
+2. Select **Generate key in PayBox** for this Mermail connection.
+3. Enter the key only in **Scoped signing key** in the Mermail console.
+   Select **Save signing key**.
 
-```bash
-mermail wallet connect-url --mailbox-id MAILBOX_PUBLIC_ID
-mermail wallet reauth-url --mailbox-id MAILBOX_PUBLIC_ID
-```
-
-Both print the Agent Wallet page URL. Do not reconnect the host Mermail MCP
-connector for PayBox authorization — that only refreshes Mermail OAuth scopes.
-
-## Fund a delegated wallet
-
-The console can open a supported funding checkout for an eligible delegated
-Base wallet.
-
-<Steps>
-  <Step title="Select Funding">
-    On the **Agent Wallet** page, select **Funding**.
-  </Step>
-  <Step title="Open the handoff">
-    Mermail opens the PayBox checkout directly. If the browser blocks automatic
-    navigation, select the single **Open PayBox** fallback link.
-  </Step>
-  <Step title="Complete checkout">
-    Follow the provider's steps to choose an amount and complete the purchase.
-    The provider, currently MoonPay, handles the checkout and its eligibility
-    requirements.
-  </Step>
-  <Step title="Check your portfolio">
-    Return to Mermail and wait for the provider to finish processing. Agent
-    Wallet refreshes balances automatically.
-  </Step>
-</Steps>
-
-<Tip>
-  If **Funding** is unavailable, check that PayBox delegated an active Base
-  wallet and that the secure portfolio view loaded successfully.
-</Tip>
-
-### Funding from an AI host or the CLI
-
-Secret checkout and approval URLs stay **browser-only**. MCP never returns them
-to the model. Compatible hosts render the PayBox UI inline; other hosts use the
-authenticated Mermail console deep link, which opens **Funding** automatically:
-
-```text
-https://console.mermail.app/mailbox/{public_id}/agent-wallet?fund=1&amount={n}
-```
-
-`get_agent_wallet` and `paybox_get_buy_link` also return `funding_handoff`.
-Prefer `get_agent_wallet` so `console_url` is bound to the correct mailbox. If
-`needs_mailbox` is true, call `get_agent_wallet` with `mailboxId`; Mermail never
-guesses a mailbox. Open `console_url` in a browser to complete MoonPay, then
-refresh balances with `get_agent_wallet` or `get_agent_wallet_portfolio`.
-
-From the CLI, `mermail wallet fund-url --mailbox-id {public_id} --amount 1`
-prints the deep link without calling MoonPay.
+Mermail stores the scoped key encrypted. PayBox limits still apply, and
+some requests may require a passkey or manual approval.
 
 <Warning>
-  Funding is not spending authority. A link with `amount=1` pre-fills 1 USD of
-  fiat; it does not guarantee 1 USDC and does not authorize a later transfer,
-  swap, or x402 payment. After checkout, read the actual balance once and treat
-  every spending request as a separate action.
+  Never enter a wallet seed phrase or personal private key. Keep the scoped
+  signing key out of chat, email, prompts, and support tickets.
 </Warning>
 
-## Make a transfer with your agent
+## Check available funds
 
-Agent Wallet exposes PayBox's live tools. PayBox decides which assets, networks,
-and actions are available under the wallets and standing grants you delegated.
-Every new transfer, including Circle USDC, uses `paybox_request_transfer`.
-Legacy USDC proposal tools are not a fallback for an ordinary send.
+Compare the [service quote](/agent-wallet/review-quote) with your balance
+in **Portfolio**. If the network and asset match and you have enough
+funds, you can skip this step.
 
-<Steps>
-  <Step title="Ask for a transfer">
-    In Agent Chat or a connected wallet-capable assistant, state the amount,
-    network, and complete destination. For example:
+Where supported, you may prepare your own funds only for the x402 service
+you want your agent to pay for through Mermail.
 
-    ```text
-    Transfer 5 USDC on Base to 0xRecipientAddress using PayBox.
-    ```
-  </Step>
-  <Step title="Review in PayBox when requested">
-    If PayBox requires interaction, verify the amount, network, and full
-    destination in its inline signing UI or authenticated browser handoff.
-  </Step>
-  <Step title="Complete PayBox signing">
-    Complete any passkey, signing-key, or approval step that PayBox requires.
-    If the assistant pastes a `signing_handoff.console_url`, open that link on
-    Agent Wallet to sign in PayBox. An existing standing grant may allow the
-    action to continue without a fresh click.
-  </Step>
-  <Step title="Verify the result">
-    Wait for a provider-confirmed success or transaction hash. `pending` and
-    `SUBMISSION_UNKNOWN` are not success.
-  </Step>
-</Steps>
+- **Bridge** funds if the service requires a different network.
+- **Swap** funds if the service requires a different asset.
+- Use **Funding** if your delegated wallet needs a top-up.
 
-### Transfer tool and signing handoff
+Review the fees and the amount you’ll receive. Wait for **Portfolio** to
+show the available balance, then check the service quote again. Preparing
+funds doesn’t authorize the service payment. Trading, investing, and
+unrelated transfers are prohibited.
 
-Your AI reads the live `paybox_request_transfer` schema, resolves the exact
-credential and portfolio asset, and sends the human-authorized amount without
-inventing omitted fields. See
-[catalog token transfers](/agent-wallet/catalog-transfers) for the full contract.
+A temporary `PAYBOX_UNAVAILABLE` means the refresh failed. The console
+may still show an older balance. Wait for a successful refresh before
+authorizing payment.
 
-When signing is required, prefer the PayBox MCP App displayed in the
-conversation. If the frame does not appear or remains on **Waiting** without a
-signing action, open the single invocation-scoped
-`signing_handoff.console_url` returned by the tool. Do not derive it from a
-mailbox or invocation id; `mermail wallet sign-url` is retired.
+## Remove access
 
-After you confirm signing, the assistant may read the known provider request
-once with `paybox_get_request`. `get_paybox_invocation` is audit state and does
-not prove settlement.
+- **Stop new unattended payments.** In **Wallet settings**, select
+  **Manage signing key**, then **Remove signing key**. Revoke the key in
+  PayBox as well to remove its authority there.
+- **Disconnect the workspace.** Select **Disconnect** under
+  **PayBox connection**. Your mailbox stays active.
 
-<Warning>
-  Do not retry an uncertain transfer automatically. Check the request status and
-  destination wallet first to avoid sending the same payment twice. If PayBox
-  rejected the send outright — for example a nonce that is too low or a signing
-  plan that went stale — ask for a **new** transfer rather than reusing the old
-  request.
-</Warning>
+If you already started a payment, [check the original request](/agent-wallet/errors-and-recovery)
+before assuming its status changed.
 
-## Disconnect PayBox
-
-To remove wallet access, open **Agent Wallet** and select **Disconnect** in the
-**PayBox connection** section. Your Mermail mailbox remains active, but Agent
-Wallet can no longer read delegated balances or prepare PayBox actions until
-you reconnect.
-
-## Troubleshooting
-
-<AccordionGroup>
-  <Accordion title="The connection was cancelled or expired">
-    Return to **Agent Wallet**, select **Connect**, and complete the PayBox flow
-    in the same browser session. If an AI pasted `reauth_handoff.console_url` or
-    `connect_handoff.console_url`, open that Mermail link — do not reconnect the
-    Claude, ChatGPT, or Codex Mermail connector for PayBox.
-  </Accordion>
-  <Accordion title="My balance has not updated">
-    Allow the funding provider time to finish processing, then reload the Agent
-    Wallet page. Do not treat an open or pending checkout as a completed
-    deposit.
-  </Accordion>
-  <Accordion title="My AI client cannot see wallet tools">
-    Reconnect the default full `/mcp` endpoint with OAuth and grant core
-    `mcp:tools`. Current workspace members can see live tools only while the
-    owner's PayBox connection is active; owner-only legacy tools additionally
-    require the owner role. Legacy `wallet:read` and `wallet:transact` labels
-    are not required. API keys and the agent-inbox profile cannot expose wallet
-    tools.
-  </Accordion>
-  <Accordion title="A transfer is still pending">
-    Reconcile the known request once instead of submitting it again. A clearly
-    distinct new transfer is a separate action with a new request id; repeating
-    identical terms requires an explicit “another” instruction.
-  </Accordion>
-  <Accordion title="PayBox rejected the transfer">
-    A rejected send is different from a pending one. Verify that nothing left
-    the wallet, then ask for a new transfer; the previous request cannot be
-    resumed. See [errors and recovery](/agent-wallet/errors-and-recovery).
-  </Accordion>
-  <Accordion title="My agent keeps retrying the amount">
-    Mermail rejects a base-unit amount for assets it can price and asks for
-    `amount_decimal`. Restate the amount in plain units, such as `1 USDC`, and
-    see [catalog token transfers](/agent-wallet/catalog-transfers).
-  </Accordion>
-  <Accordion title="The connection badge shows PAYBOX_UNAVAILABLE">
-    PayBox did not answer that refresh. The delegated connection is still
-    active, so wait for the next refresh instead of disconnecting.
-  </Accordion>
-</AccordionGroup>
-
-## Next steps
-
-<CardGroup cols={2}>
-  <Card title="Connect Agent Wallet to your AI" icon="sparkles" href="/agent-wallet/use-with-ai">
-    Choose Agent Chat, MCP, an Agent Skill, or the CLI.
-  </Card>
-  <Card title="Swap assets or use x402" icon="arrows-rotate" href="/agent-wallet/swaps-and-x402">
-    Keep swaps, Funding, and paid-service authority separate.
-  </Card>
-</CardGroup>
+<Card title="Use Agent Wallet with AI" icon="sparkles" href="/agent-wallet/use-with-ai">
+  Connect your agent and request a quote without spending.
+</Card>

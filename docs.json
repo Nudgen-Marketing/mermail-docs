@@ -59,7 +59,7 @@
             "group": "Usecases",
             "pages": [
               "usecases/overview",
-              "usecases/stock-investing",
+              "usecases/service-payments",
               "usecases/sale-outreach",
               "usecases/customer-support"
             ]
@@ -87,6 +87,7 @@
             "group": "Resources",
             "pages": [
               "resources/faq",
+              "resources/mer",
               "resources/support",
               "resources/brand-guideline",
               "resources/contact-socials"
@@ -121,8 +122,8 @@
               "agent-wallet/overview",
               "agent-wallet/get-started",
               "agent-wallet/use-with-ai",
-              "agent-wallet/catalog-transfers",
-              "agent-wallet/swaps-and-x402",
+              "agent-wallet/review-quote",
+              "agent-wallet/x402-payments",
               "agent-wallet/errors-and-recovery"
             ]
           }
@@ -310,7 +311,11 @@
     },
     {
       "source": "/usecases/buy-xstocks",
-      "destination": "/usecases/stock-investing"
+      "destination": "/usecases/service-payments"
+    },
+    {
+      "source": "/usecases/stock-investing",
+      "destination": "/usecases/service-payments"
     },
     {
       "source": "/guides/customer-support",
@@ -319,6 +324,14 @@
     {
       "source": "/guides/site-analytics",
       "destination": "/guides/business-knowledge"
+    },
+    {
+      "source": "/agent-wallet/catalog-transfers",
+      "destination": "/agent-wallet/review-quote"
+    },
+    {
+      "source": "/agent-wallet/swaps-and-x402",
+      "destination": "/agent-wallet/x402-payments"
     },
     {
       "source": "/concepts/agent-wallet",

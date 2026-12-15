@@ -50,7 +50,9 @@ mermail auth check
 
 ### Agent Wallet (MCP OAuth)
 
-Agent Wallet commands use Mermail MCP **OAuth**, not API keys. See [Agent Wallet](/agent-wallet/overview).
+Workspace owners can check the [Agent Wallet](/agent-wallet/overview)
+connection from the CLI using Mermail MCP **OAuth**. Use a full-profile MCP
+host for x402 service payments.
 
 ```bash
 mermail auth login
@@ -59,7 +61,14 @@ mermail wallet status --mailbox-id MAILBOX_PUBLIC_ID
 mermail auth logout
 ```
 
-`auth login` opens a browser PKCE consent flow (requires a TTY). Tokens are stored at `~/.config/mermail/mcp-oauth.json` (mode `0600`). The default core scopes are `mcp:tools`, `openid`, and `offline_access`; legacy `wallet:read` / `wallet:transact` labels are compatibility-only. The CLI's current wallet commands are legacy owner-only operations, so their authenticated user must own the selected workspace and connect PayBox on the console [Agent Wallet](/agent-wallet/get-started#connect-paybox) page. Current members can use live PayBox tools in a full-profile MCP host, not through these CLI legacy commands.
+`auth login` requires an interactive terminal and opens a browser for PKCE consent.
+The CLI stores tokens in `~/.config/mermail/mcp-oauth.json` (mode `0600`).
+The default scopes are `mcp:tools`, `openid`, and `offline_access`. The legacy
+labels `wallet:read` and `wallet:transact` are for compatibility only.
+
+Only the workspace owner can use the CLI wallet commands. The owner can
+[connect PayBox in Mermail](/agent-wallet/get-started). Other workspace
+members can use the owner's active connection through full-profile MCP OAuth.
 
 ## Command structure
 
@@ -301,45 +310,26 @@ MERMAIL_BASE_URL=https://console-staging.mermail.app mermail mcp check
 
 ## Agent Wallet
 
-<Warning>
-  Use a wallet-capable MCP host and `$mermail-agent-wallet` for every new
-  transfer, swap, or x402 payment. The CLI commands below cover wallet reads,
-  Connect/reauth/Funding handoffs, and the explicit legacy Circle USDC proposal
-  workflow. They do not replace live `paybox_request_transfer`,
-  `paybox_request_swap`, or `paybox_pay_x402`.
-</Warning>
+Check your connection and the available balance before an AI agent pays for
+an x402 service. Wallet commands require `mermail auth login` and ignore
+`MERMAIL_API_KEY`.
 
 ```bash
 mermail auth login
 mermail wallet status --mailbox-id MAILBOX_PUBLIC_ID
-mermail wallet credentials --mailbox-id MAILBOX_PUBLIC_ID
 mermail wallet portfolio --mailbox-id MAILBOX_PUBLIC_ID
-mermail wallet connect-url --mailbox-id MAILBOX_PUBLIC_ID
-mermail wallet reauth-url --mailbox-id MAILBOX_PUBLIC_ID
-mermail wallet fund-url --mailbox-id MAILBOX_PUBLIC_ID --amount 1
-mermail wallet proposal create \
-  --mailbox-id MAILBOX_PUBLIC_ID \
-  --chain BASE \
-  --amount 1.00 \
-  --destination 0xRecipient
-mermail wallet transfer submit \
-  --proposal-id PROPOSAL_ID \
-  --version 1 \
-  --yes
 ```
 
-Rules:
+| Connection status | Next step |
+| --- | --- |
+| `NOT_CONNECTED` | Run `mermail wallet connect-url --mailbox-id MAILBOX_PUBLIC_ID` and open the returned Mermail link. |
+| `REAUTH_REQUIRED` | Run `mermail wallet reauth-url --mailbox-id MAILBOX_PUBLIC_ID` and reauthorize PayBox in Mermail. |
+| `PAYBOX_UNAVAILABLE` | Check again later. An empty result during an outage does not establish the wallet balance. |
 
-- Wallet commands ignore `MERMAIL_API_KEY` and require a prior `auth login` for MCP-backed state. `connect-url`, `reauth-url`, and `fund-url` print first-party console handoffs.
-- `connect-url` / `reauth-url` print the Agent Wallet page for PayBox Connect / reconnect. Open them in a browser; do not reconnect the host Mermail MCP connector for PayBox.
-- `fund-url` prints a Mermail console Funding deep link (`?fund=1&amount=…`). It does not call MoonPay; open the URL in a browser.
-- `wallet sign-url` is retired. Prefer a host-rendered PayBox MCP App; otherwise use only the invocation-scoped `signing_handoff.console_url` returned by the live transfer or legacy submit result. Never construct it locally or bind it to a mailbox.
-- `transfer submit` prompts on a TTY or requires `--yes` after an exact preview.
-- Pending or uncertain submission is not success; do not auto-retry.
-- `proposal create --amount` is the human USDC amount for the explicit legacy proposal path. A normal transfer request, including USDC, routes to MCP `paybox_request_transfer`; do not silently fall back to a proposal when that tool is unavailable. See [catalog token transfers](/agent-wallet/catalog-transfers).
-- The CLI does not provide substitute commands for token swaps or x402. Route those requests to live MCP and [swaps and x402](/agent-wallet/swaps-and-x402).
-- `wallet status` can report `connection.status: "PAYBOX_UNAVAILABLE"` with an empty portfolio when PayBox did not answer that read. The connection is still active; read again later. `NOT_CONNECTED` / `REAUTH_REQUIRED` need `connect-url` / `reauth-url`.
-- Headless CI cannot complete browser login; skip wallet automation there.
+For [x402 service payments](/agent-wallet/x402-payments), use a full-profile
+MCP host with OAuth. The CLI cannot submit an x402 payment. If a payment is
+pending, check that request in the original host. Do not start another payment
+or use a different command as a substitute.
 
 ## Exit codes
 
@@ -389,6 +379,6 @@ from the CLI. Do not invent `mermail workspaces delete` or
     Review request and response schemas.
   </Card>
   <Card title="Agent Wallet" icon="wallet" href="/agent-wallet/overview">
-    Understand OAuth-only PayBox wallet flows.
+    Set up your AI agent to pay for services through x402.
   </Card>
 </CardGroup>

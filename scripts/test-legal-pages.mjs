@@ -41,10 +41,12 @@ const pageContracts = [
       'description: "',
       'icon: "file-check"',
       "noindex: true",
-      "**Last updated:** October 21, 2026",
+      "**Last updated:** December 15, 2026",
       "**Contracting party:** Nudgen LLC",
       "## 1. Agreement to these Terms",
       "## 21. Contact information",
+      "even if the service accepts x402",
+      "bridge or swap funds for a purpose unrelated to an x402 service payment",
       "[Privacy Policy](/legal/privacy-policy)",
       "[controlling Terms of Service](https://mermail.app/terms)",
     ],
@@ -57,10 +59,15 @@ const pageContracts = [
       'description: "',
       'icon: "shield-check"',
       "noindex: true",
-      "**Last updated:** October 21, 2026",
+      "**Last updated:** December 15, 2026",
       "**Company:** Nudgen LLC",
       "## 1. Scope",
       "## 19. Contact us",
+      "wallet addresses",
+      "wallet provider",
+      "bridge and swap providers",
+      "quotes and transaction details",
+      "public blockchain",
       "[Terms of Service](/legal/terms-of-service)",
       "[controlling Privacy Policy](https://mermail.app/privacy)",
     ],
@@ -70,7 +77,17 @@ const pageContracts = [
 for (const { path, sectionCount, expected } of pageContracts) {
   const page = await readProjectFile(path);
 
-  for (const value of expected) {
+  for (const value of [
+    ...expected,
+    "Agent Wallet",
+    "Only AI agents you authorize",
+    "only to pay for services through the x402 protocol",
+    "bridge your own funds",
+    "swap them for the required asset",
+    "solely to prepare for an x402 service payment",
+    "trading or investment",
+    "unrelated transfers",
+  ]) {
     assert.ok(page.includes(value), `${path} must include ${value}`);
   }
 
@@ -84,5 +101,23 @@ for (const { path, sectionCount, expected } of pageContracts) {
     `${path} must include every policy section`,
   );
 }
+
+const wallet = (await readProjectFile("agent-wallet/overview.mdx")).replace(/\s+/g, " ");
+assert.match(wallet, /bridge your own funds/i);
+assert.match(wallet, /swap them for the asset/i);
+assert.match(wallet, /only to prepare for an x402 service payment/i);
+assert.match(wallet, /trading, investing, and unrelated transfers are prohibited/i);
+assert.doesNotMatch(wallet, /token swaps, bridging, and standalone transfers are prohibited/i);
+
+
+for (const { path } of pageContracts) {
+  const body = await readProjectFile(path);
+  assert.ok(body.includes("$MER") && body.includes("separate"), path);
+}
+assert.ok(documentationTab.groups.some(group => group.pages.includes("resources/mer")));
+const mer = await readProjectFile("resources/mer.mdx");
+assert.match(mer, /No MER program is open/);
+assert.match(mer, /\/mer\/MER-whitepaper.pdf/);
+assert.ok((await readProjectFile("mer/MER-whitepaper.pdf")).startsWith("%PDF-"));
 
 console.log("Legal pages contract passed.");

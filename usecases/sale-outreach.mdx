@@ -27,7 +27,7 @@ or authorize outreach automatically.
 
 The [Apify outreach demo](https://www.youtube.com/watch?v=RsQPHgKApHw) shows a
 paid research option. It is not required when you already have suitable contacts.
-For wallet-enabled research, use the full OAuth MCP profile and
+If the research service accepts x402, use the full MCP profile with OAuth and
 [connect Agent Wallet](/agent-wallet/get-started). The workspace owner completes
 the initial PayBox connection; an API-key connection or agent-inbox profile does
 not unlock Agent Wallet.
@@ -77,22 +77,16 @@ research charges.
     explanation rather than filling missing results with invented details.
   </Step>
   <Step title="Complete service access if required">
-    Skip this step if you are using your own contacts. Otherwise, review the proposed Apify purchase and set an explicit spending limit
-    before authorizing it. If signing is required, follow the console signing
-    link returned by the assistant and complete the approval in the app.
+    Skip this step if you already have contacts or research access. For an
+    [x402 service payment](/agent-wallet/x402-payments), review the exact
+    provider, requested search, price, and any minimum charge. Set a spending
+    limit before authorizing a single purchase. If the provider does not
+    accept x402, use your own contacts or arrange access separately.
 
-    The video shows the user asking for the console signing URL, then returning
-    to the conversation after signing. You can use the same handoff:
-
-    ```text
-    Show me the console signing link for the pending purchase.
-    Do not create another purchase.
-    ```
-
-    After signing, ask the assistant to check the existing payment and service
-    access before continuing. Payment approval alone does not confirm that
-    research has completed. See [x402 and paid services](/agent-wallet/swaps-and-x402)
-    for the payment and recovery concepts.
+    If PayBox requires a signature, use the signing prompt or the Mermail
+    link for that specific request. Ask the assistant to check the existing
+    payment and verify the research results before continuing. Do not submit
+    another purchase while the outcome is unclear.
   </Step>
   <Step title="Review leads and prepare emails">
     Check the returned businesses, source links, and recipient addresses.

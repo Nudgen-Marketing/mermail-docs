@@ -1,0 +1,62 @@
+---
+title: "Review an x402 quote"
+description: "Check what an x402 service will charge, including prepaid minimums, before your agent pays."
+icon: "clipboard-check"
+---
+
+An HTTP `402 Payment Required` response tells your agent what a service
+charges. You decide whether to buy. Asking for a quote or comparing services
+doesn’t authorize a payment.
+
+## Check the terms
+
+Ask your agent to show these details together before you decide.
+
+| Check | What to verify |
+| --- | --- |
+| Service | The exact URL, including the domain, and the request or action you selected. |
+| Result | What one payment buys, such as a single forecast or prepaid access to an API. |
+| Payment route | The delegated wallet, recipient address, currency, and network. |
+| Price | The current quote, any prepaid minimum and its source, and any additional fees. |
+| Limit | The maximum total you’re willing to spend for this request. |
+
+A payment link in an email or a redirect can point to a different seller.
+If the recipient or any other term changes, stop and review a fresh quote.
+Trading and investment are prohibited even when a service accepts x402.
+
+## Check the prepaid minimum
+
+Some services require an initial purchase of credits. For a prepaid service,
+compare the live quote with the minimum confirmed by the seller. Use the
+higher amount as the required charge, then include any additional fees
+when checking your limit. Don’t spend the full limit by default.
+
+For example, an API quotes 0.05 USDC per request but requires an initial
+purchase of 1 USDC in credits. Assume there are no additional fees.
+
+| Your limit | What happens |
+| --- | --- |
+| 0.25 USDC | Stop. The initial purchase exceeds your limit. |
+| 1.50 USDC | The 1 USDC minimum fits. Proceed only if you authorized the prepaid purchase. |
+
+If you approved only one API call, your agent must ask before buying credits,
+even when the minimum fits your limit.
+
+## Verify a quote with MCP
+
+If [Marketplace review is enabled](/agent-wallet/use-with-ai#know-when-a-payment-can-proceed),
+review the proposed charge in **Agent Chat**. Skip the direct probe below.
+
+After [checking the connection](/agent-wallet/use-with-ai#connect-an-mcp-client),
+your agent can use `paybox_discover_services` to compare services. Use
+`paybox_use_service` only for an unpaid probe when its live schema supports
+`mode: "probe"`.
+
+Verify the minimum in the seller’s documentation on the same origin, or
+in `paybox_get_contract` or discovery data for the exact service. If the
+seller’s terms conflict, the charge is unclear, or a required fee is missing,
+stop. Don’t infer a minimum from another site or an email.
+
+<Card title="Pay for an x402 service" icon="globe" href="/agent-wallet/x402-payments">
+  Authorize one purchase and check what the service delivers.
+</Card>

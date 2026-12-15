@@ -102,9 +102,9 @@ When a metered workspace runs out of API credits, requests return `402` with
 allowance to reset; an x402 payment does not refill this credit pool.
 
 <Note>
-  AI allowances and Agent Wallet payments are separate from API credits. Access
-  to Agent Wallet does not fund the wallet or include purchases from other
-  services. See [Agent Wallet](/agent-wallet/overview) for payment setup.
+  API credits and AI allowances do not cover third-party services. If you
+  authorize your AI agent to pay for a service through x402, the charge comes
+  from the wallet you select. See [Agent Wallet](/agent-wallet/overview).
 </Note>
 
 ## Features and support
@@ -144,8 +144,8 @@ screen for the terms of a plan change.
 | --- | --- |
 | Console access, MCP, API keys, or automation | A workspace plan |
 | Custom-domain addresses | Developer, Growth, or Enterprise |
-| Hosted mailboxes paid for by an agent's wallet | [x402 pricing](/pricing/x402) |
-| To pay another service's x402 endpoint | [Agent Wallet payments](/agent-wallet/swaps-and-x402) |
+| Hosted mailboxes purchased through the Agent Marketplace API | [x402 pricing](/pricing/x402) |
+| To pay another service's x402 endpoint | [Agent Wallet payments](/agent-wallet/x402-payments) |
 
 Marketplace payments cover its listed API operations. They do not purchase a
 Developer or Growth subscription or unlock the full workspace API.

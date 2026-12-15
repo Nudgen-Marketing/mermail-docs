@@ -1,0 +1,72 @@
+---
+title: "Pay for an x402 service"
+description: "Authorize one x402 service payment, complete any PayBox signing step, and retrieve the result safely."
+icon: "globe"
+---
+
+Use this flow when your AI agent has [checked the PayBox connection](/agent-wallet/use-with-ai#connect-an-mcp-client)
+and you’ve [reviewed an x402 quote](/agent-wallet/review-quote). If you
+need to [bridge or swap your own funds](/agent-wallet/get-started#check-available-funds)
+for this payment, check your updated balance first. Authorizing the service
+payment covers one specific request.
+
+<Info>
+  If [Marketplace review is enabled](/agent-wallet/use-with-ai#know-when-a-payment-can-proceed),
+  a workspace owner or admin must approve the exact purchase in **Agent Chat**.
+  Check the result there. The direct MCP steps below apply only when that
+  review is disabled.
+</Info>
+
+## Authorize one payment
+
+<Steps>
+  <Step title="Confirm the purchase">
+    State which quote you accept and set a maximum total. Your agent must
+    check the latest HTTP `402` terms against the service URL, action,
+    recipient, wallet, network, currency, and price you approved. If anything
+    changes or exceeds the limit, stop and review it again.
+  </Step>
+  <Step title="Submit the payment once">
+    For direct MCP payments, your agent checks the current portfolio and
+    the live `paybox_pay_x402` schema. Use `paybox_pay_x402` once for the
+    agreed charge. If the tool can pay only the quoted amount and that
+    amount falls below a required prepaid minimum, stop. If the tool is
+    unavailable, stop. Never substitute another tool or payment method.
+  </Step>
+  <Step title="Sign if PayBox asks">
+    If the request shows `pending_signature`, check the details in the
+    PayBox window and use its signing control. If the window is blank or
+    stuck on **Waiting**, open only the `signing_handoff.console_url`
+    returned for this request. If the link is missing, your agent can
+    check `paybox_get_request` once for the original request.
+  </Step>
+  <Step title="Verify payment status">
+    After you sign or ask for an update, your agent can check that same
+    request once with `paybox_get_request`. Report a charge as successful
+    only after confirmation. A signing prompt, payment proof, pending status,
+    or Mermail audit entry alone doesn’t confirm payment.
+  </Step>
+</Steps>
+
+<Warning>
+  If the result is uncertain, keep the original request ID and
+  [check its status](/agent-wallet/errors-and-recovery). Never start a new
+  payment to resume signing or check whether the first payment went through.
+</Warning>
+
+## Retrieve the service result
+
+The service can return its output immediately or require one more step.
+Your agent should report the payment status and the outcome of the task
+separately.
+
+| What the service returned | What your agent should do |
+| --- | --- |
+| The requested data | Return the result to you. |
+| `x_payment` proof for a resource | Send the proof once to the exact URL that issued the `402` for this request. Stop on a redirect or another payment challenge. |
+| A session credential or prepaid credits | Use the seller’s documented follow-up API on the same origin to finish the authorized task. Never replay the paid endpoint that issued the credential. |
+| An error or a missing or redacted result | Report the payment status and explain what’s missing. Contact the service with the receipt reference before considering another purchase. |
+
+Keep payment proofs and session credentials private. Use them only within
+the authorized session. Never include them in the response, logs, or a
+support request. The service’s reply can’t authorize another charge.
