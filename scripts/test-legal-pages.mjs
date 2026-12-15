@@ -120,4 +120,10 @@ assert.ok(mer.includes("No $MER program is open"));
 assert.ok(mer.includes("https://raw.githubusercontent.com/Nudgen-Marketing/mermail-docs/main/mer/MER-whitepaper.pdf"));
 assert.ok((await readProjectFile("mer/MER-whitepaper.pdf")).startsWith("%PDF-"));
 
+for (const page of [mer, await readProjectFile("legal/terms-of-service.mdx")]) {
+  assert.ok(page.includes("Holding $MER alone does not qualify you"));
+  assert.ok(page.includes("$MER payments, holder-only features, airdrops, cashback and grants"));
+  assert.ok(page.includes("excluded worldwide"));
+}
+
 console.log("Legal pages contract passed.");
