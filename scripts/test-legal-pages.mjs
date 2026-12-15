@@ -124,6 +124,8 @@ for (const page of [mer, (await readProjectFile("legal/terms-of-service.mdx")).r
   assert.ok(page.includes("Holding $MER alone does not qualify you"));
   assert.ok(page.includes("$MER payments, holder-only features, airdrops, cashback and grants"));
   assert.ok(page.includes("excluded worldwide"));
+  assert.ok(page.includes("In Canada, $MER airdrops, cashback and grants are unavailable."));
+  assert.ok(page.includes("$MER checkout and holder-only features each require separate approval before launch in Canada."));
 }
 
 console.log("Legal pages contract passed.");
