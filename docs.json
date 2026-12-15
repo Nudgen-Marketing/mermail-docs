@@ -306,10 +306,6 @@
   },
   "redirects": [
     {
-      "source": "/resources/mer",
-      "destination": "/resources/whitepaper"
-    },
-    {
       "source": "/resources/plans",
       "destination": "/pricing"
     },

@@ -115,9 +115,9 @@ for (const { path } of pageContracts) {
   assert.ok(body.includes("$MER") && body.includes("separate"), path);
 }
 assert.ok(documentationTab.groups.some(group => group.pages.includes("resources/whitepaper")));
-assert.ok(docs.redirects.some(({ source, destination }) =>
-  source === "/resources/mer" && destination === "/resources/whitepaper"
-), "Existing whitepaper links must redirect to the new page");
+assert.ok(!docs.redirects.some(({ source }) => source === "/resources/mer"),
+  "The former whitepaper URL must stay retired");
+assert.ok(!documentationTab.groups.some(group => group.pages.includes("resources/mer")));
 const mer = (await readProjectFile("resources/whitepaper.mdx")).replaceAll("&#36;", "$");
 assert.match(mer, /^title: "Whitepaper"$/m);
 assert.ok(!mer.includes("No $MER program is open"));
