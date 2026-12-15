@@ -87,7 +87,7 @@
             "group": "Resources",
             "pages": [
               "resources/faq",
-              "resources/mer",
+              "resources/whitepaper",
               "resources/support",
               "resources/brand-guideline",
               "resources/contact-socials"
@@ -305,6 +305,10 @@
     "options": []
   },
   "redirects": [
+    {
+      "source": "/resources/mer",
+      "destination": "/resources/whitepaper"
+    },
     {
       "source": "/resources/plans",
       "destination": "/pricing"
