@@ -116,8 +116,14 @@ for (const { path } of pageContracts) {
 }
 assert.ok(documentationTab.groups.some(group => group.pages.includes("resources/mer")));
 const mer = (await readProjectFile("resources/mer.mdx")).replaceAll("&#36;", "$");
-assert.ok(mer.includes("No $MER program is open"));
-assert.ok(mer.includes("https://raw.githubusercontent.com/Nudgen-Marketing/mermail-docs/main/mer/MER-whitepaper.pdf"));
+assert.match(mer, /^title: "Whitepaper"$/m);
+assert.ok(!mer.includes("No $MER program is open"));
+assert.ok(!mer.includes("allocation checker or claim process"));
+assert.ok(!mer.includes("raw.githubusercontent.com"));
+const pdf = mer.match(/<iframe\s+[^>]*src="(https:\/\/cdn\.jsdelivr\.net\/gh\/Nudgen-Marketing\/mermail-docs@[a-f0-9]{40}\/mer\/MER-whitepaper\.pdf)#/);
+assert.ok(pdf, "Embed the published PDF from a specific docs revision");
+assert.ok(mer.includes('title="Mermail $MER whitepaper"'));
+assert.ok(mer.includes('](' + pdf[1] + ')'), "Provide a direct link to the same PDF");
 assert.ok((await readProjectFile("mer/MER-whitepaper.pdf")).startsWith("%PDF-"));
 
 for (const page of [mer, (await readProjectFile("legal/terms-of-service.mdx")).replaceAll("&#36;", "$")]) {
