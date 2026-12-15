@@ -111,16 +111,16 @@ assert.doesNotMatch(wallet, /token swaps, bridging, and standalone transfers are
 
 
 for (const { path } of pageContracts) {
-  const body = await readProjectFile(path);
+  const body = (await readProjectFile(path)).replaceAll("&#36;", "$");
   assert.ok(body.includes("$MER") && body.includes("separate"), path);
 }
 assert.ok(documentationTab.groups.some(group => group.pages.includes("resources/mer")));
-const mer = await readProjectFile("resources/mer.mdx");
+const mer = (await readProjectFile("resources/mer.mdx")).replaceAll("&#36;", "$");
 assert.ok(mer.includes("No $MER program is open"));
 assert.ok(mer.includes("https://raw.githubusercontent.com/Nudgen-Marketing/mermail-docs/main/mer/MER-whitepaper.pdf"));
 assert.ok((await readProjectFile("mer/MER-whitepaper.pdf")).startsWith("%PDF-"));
 
-for (const page of [mer, await readProjectFile("legal/terms-of-service.mdx")]) {
+for (const page of [mer, (await readProjectFile("legal/terms-of-service.mdx")).replaceAll("&#36;", "$")]) {
   assert.ok(page.includes("Holding $MER alone does not qualify you"));
   assert.ok(page.includes("$MER payments, holder-only features, airdrops, cashback and grants"));
   assert.ok(page.includes("excluded worldwide"));
