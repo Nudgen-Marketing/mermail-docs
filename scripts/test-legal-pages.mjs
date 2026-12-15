@@ -41,7 +41,7 @@ const pageContracts = [
       'description: "',
       'icon: "file-check"',
       "noindex: true",
-      "**Last updated:** December 15, 2026",
+      "**Last updated:** December 16, 2026",
       "**Contracting party:** Nudgen LLC",
       "## 1. Agreement to these Terms",
       "## 21. Contact information",
@@ -59,7 +59,7 @@ const pageContracts = [
       'description: "',
       'icon: "shield-check"',
       "noindex: true",
-      "**Last updated:** December 15, 2026",
+      "**Last updated:** December 16, 2026",
       "**Company:** Nudgen LLC",
       "## 1. Scope",
       "## 19. Contact us",
@@ -128,10 +128,25 @@ for (const page of [mer, (await readProjectFile("legal/terms-of-service.mdx")).r
     "In Vietnam, mainland China, the United Kingdom and the European Economic Area, all five programs are unavailable.",
     "The exclusion from airdrops, cashback and grants applies worldwide",
     "tax and permanent residents",
-    "entities formed or based there",
+    "in the U.S., Canada or mainland China. It also applies to entities formed or based there.",
+    "A location outside the restricted list is not automatically approved.",
   ]) {
     assert.ok(page.includes(rule), rule);
   }
+}
+
+const privacy = (await readProjectFile("legal/privacy-policy.mdx")).replaceAll("&#36;", "$");
+for (const page of [privacy, mer]) {
+  assert.ok(page.includes("Before checking eligibility"));
+  assert.ok(page.includes("does not authorize $MER enrollment"));
+}
+assert.ok(privacy.includes("where you live and participate"));
+assert.ok(privacy.includes("citizenship, nationality, tax or permanent residence"));
+for (const { path } of pageContracts) {
+  const source = await readProjectFile(path);
+  assert.ok(source.includes("### &#36;MER"));
+  assert.ok(source.includes("](/resources/mer#who-could-participate)"));
+  assert.ok(!source.includes("$MER"), "Escape the dollar sign in MDX body text");
 }
 
 console.log("Legal pages contract passed.");
